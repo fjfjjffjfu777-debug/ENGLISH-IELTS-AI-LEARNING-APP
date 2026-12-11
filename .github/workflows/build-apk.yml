@@ -52,9 +52,11 @@ jobs:
           set +e
           dart analyze --format=machine > "$RUNNER_TEMP/dart-analysis.txt" 2>&1
           while IFS='|' read -r severity type code file line column length message; do
-            if [[ "$severity" == "ERROR" || "$severity" == "WARNING" ]]; then
+            if [[ "$severity" == "ERROR" || "$severity" == "WARNING" || "$severity" == "INFO" ]]; then
               relative_file="${file#${GITHUB_WORKSPACE}/}"
-              echo "::error file=${relative_file},line=${line},col=${column}::${message} (${code})"
+              annotation_level=error
+              [[ "$severity" == "INFO" ]] && annotation_level=warning
+              echo "::${annotation_level} file=${relative_file},line=${line},col=${column}::${message} (${code})"
             fi
           done < "$RUNNER_TEMP/dart-analysis.txt"
 
