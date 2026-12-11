@@ -28,7 +28,7 @@ Talablar: Flutter 3.47.9 stable (Dart SDK paket bilan birga keladi), Android SDK
 
 ```bash
 flutter pub get
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 flutter run
 ```

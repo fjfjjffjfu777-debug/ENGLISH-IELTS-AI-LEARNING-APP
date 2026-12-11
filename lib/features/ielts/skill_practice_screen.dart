@@ -218,7 +218,7 @@ class _SkillPracticeScreenState extends State<SkillPracticeScreen> {
         _listening = true;
       });
       await _recognizer.listen(
-        localeId: 'en_US',
+        listenOptions: SpeechListenOptions(localeId: 'en_US'),
         onResult: (result) {
           if (!mounted) return;
           _transcriptController.text = result.recognizedWords;
