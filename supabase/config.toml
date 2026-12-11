@@ -1,0 +1,4 @@
+project_id = "ielts-master-ai"
+
+[functions.ai-tutor]
+verify_jwt = true

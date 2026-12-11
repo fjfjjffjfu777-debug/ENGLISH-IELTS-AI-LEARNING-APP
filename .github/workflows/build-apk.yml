@@ -1,0 +1,100 @@
+name: Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Analyze, test and build release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Format Dart source
+        run: dart format lib test
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Annotate analyzer diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          dart analyze --format=machine > "$RUNNER_TEMP/dart-analysis.txt" 2>&1
+          while IFS='|' read -r severity type code file line column length message; do
+            if [[ "$severity" == "ERROR" || "$severity" == "WARNING" || "$severity" == "INFO" ]]; then
+              relative_file="${file#${GITHUB_WORKSPACE}/}"
+              annotation_level=error
+              [[ "$severity" == "INFO" ]] && annotation_level=warning
+              echo "::${annotation_level} file=${relative_file},line=${line},col=${column}::${message} (${code})"
+            fi
+          done < "$RUNNER_TEMP/dart-analysis.txt"
+
+      - name: Run tests
+        run: flutter test --no-pub
+
+      - name: Build Android release APK
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          chmod +x android/gradlew
+          set +e
+          flutter build apk --release --no-pub \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            > "$RUNNER_TEMP/flutter-build.log" 2>&1
+          build_status=$?
+          cat "$RUNNER_TEMP/flutter-build.log"
+          if [[ "$build_status" -ne 0 ]]; then
+            python3 - "$RUNNER_TEMP/flutter-build.log" <<'PY'
+          import pathlib
+          import sys
+
+          lines = pathlib.Path(sys.argv[1]).read_text(errors="replace").splitlines()[-40:]
+          message = "\n".join(lines)
+          for source, replacement in (("%", "%25"), ("\r", "%0D"), ("\n", "%0A")):
+              message = message.replace(source, replacement)
+          print(f"::error title=Flutter APK build failure::{message}")
+          PY
+          fi
+          exit "$build_status"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ielts-master-ai-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
