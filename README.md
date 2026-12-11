@@ -33,7 +33,7 @@ flutter test
 flutter run
 ```
 
-Backend sozlanmagan bo‘lsa, ilova guest/offline rejimida ochiladi. `android/gradlew` Gradle 8.10.2 distributivini birinchi buildda yuklaydigan yengil bootstrap skriptidir; `flutter build` uni avtomatik chaqiradi.
+Backend sozlanmagan bo‘lsa, ilova guest/offline rejimida ochiladi. `android/gradlew` Gradle 8.14.3 distributivini SHA-256 tekshiruvi bilan birinchi buildda yuklaydigan yengil bootstrap skriptidir; `flutter build` uni avtomatik chaqiradi.
 
 Backend bilan lokal APK:
 

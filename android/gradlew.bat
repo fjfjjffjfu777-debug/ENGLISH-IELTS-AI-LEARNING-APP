@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set VERSION=8.10.2
+set VERSION=8.14.3
 set DIST_ROOT=%USERPROFILE%\.gradle\wrapper\dists\gradle-%VERSION%-bin\ielts-master-ai
 set GRADLE_BIN=%DIST_ROOT%\gradle-%VERSION%\bin\gradle.bat
 if not exist "%GRADLE_BIN%" (
