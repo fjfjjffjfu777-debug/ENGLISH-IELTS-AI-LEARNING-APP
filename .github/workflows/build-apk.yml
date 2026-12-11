@@ -22,10 +22,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -44,6 +44,19 @@ jobs:
 
       - name: Analyze
         run: flutter analyze
+
+      - name: Annotate analyzer diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          dart analyze --format=machine > "$RUNNER_TEMP/dart-analysis.txt" 2>&1
+          while IFS='|' read -r severity type code package file line column length message; do
+            if [[ "$severity" == "ERROR" || "$severity" == "WARNING" ]]; then
+              relative_file="${file#${GITHUB_WORKSPACE}/}"
+              echo "::error file=${relative_file},line=${line},col=${column}::${message} (${code})"
+            fi
+          done < "$RUNNER_TEMP/dart-analysis.txt"
 
       - name: Run tests
         run: flutter test --no-pub
