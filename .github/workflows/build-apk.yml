@@ -70,9 +70,26 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           chmod +x android/gradlew
+          set +e
           flutter build apk --release --no-pub \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            > "$RUNNER_TEMP/flutter-build.log" 2>&1
+          build_status=$?
+          cat "$RUNNER_TEMP/flutter-build.log"
+          if [[ "$build_status" -ne 0 ]]; then
+            python3 - "$RUNNER_TEMP/flutter-build.log" <<'PY'
+          import pathlib
+          import sys
+
+          lines = pathlib.Path(sys.argv[1]).read_text(errors="replace").splitlines()[-40:]
+          message = "\n".join(lines)
+          for source, replacement in (("%", "%25"), ("\r", "%0D"), ("\n", "%0A")):
+              message = message.replace(source, replacement)
+          print(f"::error title=Flutter APK build failure::{message}")
+          PY
+          fi
+          exit "$build_status"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
