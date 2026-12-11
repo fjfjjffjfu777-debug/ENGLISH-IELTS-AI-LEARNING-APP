@@ -171,7 +171,9 @@ class SupabaseService {
       },
     );
     final response = await _client.get(uri, headers: _authHeaders());
-    if (response.statusCode < 200 || response.statusCode >= 300) return const [];
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      return const [];
+    }
     final rows = jsonDecode(response.body) as List<dynamic>;
     return rows.whereType<Map<String, dynamic>>().toList();
   }
@@ -332,7 +334,9 @@ class SupabaseService {
 
   Future<void> _upsert(String table, Map<String, Object?> row, String conflict) async {
     await refreshSessionIfNeeded();
-    if (!isSignedIn) throw const AuthException('Sessiya tugagan. Qayta kiring.');
+    if (!isSignedIn) {
+      throw const AuthException('Sessiya tugagan. Qayta kiring.');
+    }
     final uri = Uri.parse('${AppConfig.supabaseBaseUrl}/rest/v1/$table').replace(
       queryParameters: {'on_conflict': conflict},
     );
@@ -349,7 +353,9 @@ class SupabaseService {
 
   Future<void> _insert(String table, Map<String, Object?> row) async {
     await refreshSessionIfNeeded();
-    if (!isSignedIn) throw const AuthException('Sessiya tugagan. Qayta kiring.');
+    if (!isSignedIn) {
+      throw const AuthException('Sessiya tugagan. Qayta kiring.');
+    }
     final response = await _client.post(
       Uri.parse('${AppConfig.supabaseBaseUrl}/rest/v1/$table'),
       headers: {

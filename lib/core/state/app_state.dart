@@ -59,7 +59,7 @@ class AppState extends ChangeNotifier {
   bool get canUseOnlineAi => ai.canUseOnline;
 
   List<VocabularyWord> get todayWords {
-    final words = CourseCatalog.words;
+    const words = CourseCatalog.words;
     if (words.isEmpty) return const [];
     final offset = (DateTime.now().dayOfYear * 3) % words.length;
     return List<VocabularyWord>.generate(

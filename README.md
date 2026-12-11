@@ -24,7 +24,7 @@ IELTS mashqlar va bandga oid fikr-mulohazalar **o‘quv uchun taxminiy**; rasmiy
 
 ## Mahalliy ishga tushirish
 
-Talablar: Flutter stable (Dart 3.9+), Android SDK, JDK 17.
+Talablar: Flutter 3.47.9 stable (Dart SDK paket bilan birga keladi), Android SDK, JDK 17.
 
 ```bash
 flutter pub get
@@ -71,7 +71,7 @@ Hosil bo‘ladigan fayl: `build/app/outputs/flutter-apk/app-release.apk`.
 
 `.github/workflows/build-apk.yml` `push` (main va `arena/**`), pull request va `workflow_dispatch` da quyidagilarni bajaradi:
 
-1. JDK 17 va Flutter stable o‘rnatadi;
+1. JDK 17 va qayta ishlab bo‘ladigan build uchun Flutter 3.47.9 stable o‘rnatadi;
 2. dependency’larni olib, Dart source’ni formatlaydi;
 3. `flutter analyze` va `flutter test` bajaradi;
 4. release APK build qiladi va **Actions → Artifacts → `ielts-master-ai-android-apk`** nomi bilan 14 kun saqlaydi.
