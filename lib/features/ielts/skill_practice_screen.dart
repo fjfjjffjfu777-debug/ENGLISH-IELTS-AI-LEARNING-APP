@@ -528,11 +528,11 @@ class _SkillPracticeScreenState extends State<SkillPracticeScreen> {
   }
 
   Widget _buildDataTable() {
-    const rows = [
-      ('Museum', '2022', '2025'),
-      ('History', '42,000', '58,000'),
-      ('Science', '35,000', '31,000'),
-      ('Art', '28,000', '44,000'),
+    const rows = <List<String>>[
+      ['Museum', '2022', '2025'],
+      ['History', '42,000', '58,000'],
+      ['Science', '35,000', '31,000'],
+      ['Art', '28,000', '44,000'],
     ];
     return Table(
       border: TableBorder.all(color: const Color(0xFFDDE0EA), borderRadius: BorderRadius.circular(10)),
