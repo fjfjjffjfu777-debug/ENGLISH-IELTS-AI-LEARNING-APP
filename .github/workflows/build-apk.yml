@@ -51,7 +51,7 @@ jobs:
         run: |
           set +e
           dart analyze --format=machine > "$RUNNER_TEMP/dart-analysis.txt" 2>&1
-          while IFS='|' read -r severity type code package file line column length message; do
+          while IFS='|' read -r severity type code file line column length message; do
             if [[ "$severity" == "ERROR" || "$severity" == "WARNING" ]]; then
               relative_file="${file#${GITHUB_WORKSPACE}/}"
               echo "::error file=${relative_file},line=${line},col=${column}::${message} (${code})"
